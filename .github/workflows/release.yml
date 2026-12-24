@@ -56,11 +56,6 @@ jobs:
       - name: Verify generator package
         run: eng/verify-generator-package.sh artifacts/packages
 
-      - name: Publish to Elsa 4 Feedz
-        run: dotnet nuget push "artifacts/packages/*.nupkg" --api-key "$FEEDZ_API_KEY" --source https://f.feedz.io/elsa-workflows/elsa-4/nuget/index.json --skip-duplicate
-        env:
-          FEEDZ_API_KEY: ${{ secrets.FEEDZ_API_KEY }}
-
       - name: Authenticate to NuGet.org
         id: nuget-login
         uses: NuGet/login@v1
@@ -69,3 +64,8 @@ jobs:
 
       - name: Publish to NuGet.org
         run: dotnet nuget push "artifacts/packages/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Publish the same archives to Elsa 4 Feedz
+        run: eng/mirror-to-feedz.sh artifacts/packages
+        env:
+          FEEDZ_API_KEY: ${{ secrets.FEEDZ_API_KEY }}
