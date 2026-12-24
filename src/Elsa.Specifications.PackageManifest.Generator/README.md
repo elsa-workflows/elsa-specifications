@@ -32,6 +32,8 @@ These hint attributes are intentionally shipped as source-only, internal types s
 
 Apply `ManifestFeatureCategoryAttribute` zero or more times to a feature class to emit feature manifest categories. The generator also accepts `categories` in `elsa-package.overrides.json`; legacy single `category` override values are still supported.
 
+A setting's `required` and `defaultValue` state only what the feature declares. Mark mandatory input with `ManifestSetting(Required = true)` or `[Required]`, and declare a default with `ManifestSetting(DefaultValue = "...")` or `[DefaultValue]`. The generator cannot see a property initializer, so without a declaration `defaultValue` is omitted, which means "unknown", not `false`, zero or empty.
+
 Enum settings emit validation enum values and default to `ui.hint = "select-list"` with static option items. Use `ManifestUIOptionAttribute` for custom static list values and `ManifestUIOptionsProviderAttribute` to reference a trusted Runtime Builder option provider for dynamic list values. Provider references are manifest data only; the generator does not execute package code to resolve options.
 
 `ManifestExtensionAttribute(key, value)` contributes an arbitrary key/value pair to `extensions`. It applies to a class or a property, where it reaches the owning feature's or setting's `extensions`, and it can now also be applied at the assembly level, where it reaches the package-level `extensions`:

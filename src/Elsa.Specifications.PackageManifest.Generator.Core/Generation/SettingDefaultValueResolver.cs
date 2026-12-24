@@ -4,23 +4,23 @@ using Elsa.Specifications.PackageManifest.Generator.Core.AssemblyInspection;
 
 namespace Elsa.Specifications.PackageManifest.Generator.Core.Generation;
 
+/// <summary>
+/// Reads the default a setting declares through its hint or <c>DefaultValueAttribute</c>. A property initializer is not
+/// visible to metadata-only reflection, so an undeclared default stays unknown instead of being guessed from the type.
+/// </summary>
 public sealed class SettingDefaultValueResolver
 {
-    public ResolvedSettingDefaultValue Resolve(PropertyInfo property, string? hintDefaultValue)
+    public object? Resolve(PropertyInfo property, string? hintDefaultValue)
     {
         if (!string.IsNullOrWhiteSpace(hintDefaultValue))
-            return new ResolvedSettingDefaultValue(ConvertString(hintDefaultValue, property.PropertyType), false);
+            return ConvertString(hintDefaultValue, property.PropertyType);
 
         var defaultValueAttribute = property.GetCustomAttributesData()
             .FirstOrDefault(x => x.AttributeType.FullName == "System.ComponentModel.DefaultValueAttribute");
 
-        if (defaultValueAttribute?.ConstructorArguments.Count > 0)
-            return new ResolvedSettingDefaultValue(defaultValueAttribute.ConstructorArguments[0].Value, false);
-
-        if (TypeMetadataHelpers.IsNonNullableBoolean(property.PropertyType))
-            return new ResolvedSettingDefaultValue(false, true);
-
-        return new ResolvedSettingDefaultValue(null, false);
+        return defaultValueAttribute?.ConstructorArguments.Count > 0
+            ? defaultValueAttribute.ConstructorArguments[0].Value
+            : null;
     }
 
     private static object? ConvertString(string value, Type targetType)
@@ -45,5 +45,3 @@ public sealed class SettingDefaultValueResolver
 
     private static bool IsClrType(Type type, string fullName) => string.Equals(type.FullName, fullName, StringComparison.Ordinal);
 }
-
-public sealed record ResolvedSettingDefaultValue(object? Value, bool Inferred);
