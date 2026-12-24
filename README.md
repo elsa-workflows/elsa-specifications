@@ -21,6 +21,8 @@ See the package-specific READMEs for usage and the supported MSBuild properties.
 
 Previews publish as `<next-version>-preview.<run>` from `main`. Bump `Version` in `Directory.Build.props` to the next release right after a stable release, so previews keep sorting above it.
 
+A stable release goes to NuGet.org first. The [release workflow](.github/workflows/release.yml) then copies the signed packages NuGet.org serves to the Elsa 4 Feedz feed, so a version is the same archive on both.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
