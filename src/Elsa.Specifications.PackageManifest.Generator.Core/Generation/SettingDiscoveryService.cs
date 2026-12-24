@@ -65,13 +65,9 @@ public sealed class SettingDiscoveryService(
             return null;
         }
 
-        var explicitRequired = hint.Required || validation.ContainsKey("required");
-        var resolvedDefaultValue = defaultValueResolver.Resolve(property, hint.DefaultValue);
-        var defaultValue = resolvedDefaultValue.Value;
-        if (explicitRequired && resolvedDefaultValue.Inferred && TypeMetadataHelpers.IsNonNullableBoolean(property.PropertyType))
-            defaultValue = null;
-
-        var required = explicitRequired || (!nullable && defaultValue is null);
+        // An unknown default does not make a setting required: the feature's own initializer still applies.
+        var required = hint.Required || validation.ContainsKey("required");
+        var defaultValue = defaultValueResolver.Resolve(property, hint.DefaultValue);
         var enumValues = property.PropertyType.IsEnum
             ? Enum.GetNames(property.PropertyType).Order(StringComparer.Ordinal).ToArray()
             : [];

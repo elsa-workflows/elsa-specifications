@@ -36,6 +36,7 @@ public sealed class EntityFrameworkCoreFeature : IShellFeature
     [Range(1, 100)]
     public int BatchSize { get; set; }
 
+    [ManifestSetting(Required = true)]
     public string RequiredName { get; set; } = "";
 
     [StringLength(100, MinimumLength = 5)]

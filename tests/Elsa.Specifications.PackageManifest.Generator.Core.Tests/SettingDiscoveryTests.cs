@@ -49,7 +49,7 @@ public sealed class DelegateCollectionsFeature : IShellFeature
     }
 
     [Fact]
-    public async Task Generate_treats_non_nullable_boolean_settings_as_optional_with_false_default()
+    public async Task Generate_states_only_declared_defaults_and_requirements()
     {
         var result = await GenerateAsync("""
 #nullable enable
@@ -59,10 +59,17 @@ using CShells.Features;
 
 namespace Sample.Features;
 
-[ShellFeature("BooleanSettings")]
-public sealed class BooleanSettingsFeature : IShellFeature
+[ShellFeature("Defaults")]
+public sealed class DefaultsFeature : IShellFeature
 {
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = true;
+
+    public int Limit { get; set; } = 256;
+
+    public string Mode { get; set; } = "Auto";
+
+    [DefaultValue(0)]
+    public int Offset { get; set; }
 
     [DefaultValue(true)]
     public bool StartEnabled { get; set; }
@@ -78,8 +85,14 @@ public sealed class BooleanSettingsFeature : IShellFeature
 }
 """);
 
-        Assert.False(result.Settings["Enabled"].GetProperty("required").GetBoolean());
-        Assert.False(result.Settings["Enabled"].GetProperty("defaultValue").GetBoolean());
+        foreach (var undeclared in new[] { "Enabled", "Limit", "Mode" })
+        {
+            Assert.False(result.Settings[undeclared].GetProperty("required").GetBoolean());
+            Assert.False(result.Settings[undeclared].TryGetProperty("defaultValue", out _));
+        }
+
+        Assert.False(result.Settings["Offset"].GetProperty("required").GetBoolean());
+        Assert.Equal(0, result.Settings["Offset"].GetProperty("defaultValue").GetInt32());
         Assert.False(result.Settings["StartEnabled"].GetProperty("required").GetBoolean());
         Assert.True(result.Settings["StartEnabled"].GetProperty("defaultValue").GetBoolean());
         Assert.True(result.Settings["ExplicitlyRequired"].GetProperty("required").GetBoolean());
